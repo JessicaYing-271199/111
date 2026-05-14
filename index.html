@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>琉璃时钟 | 个人主页</title>
+    <style>
+        /* ========== RESET & 基础变量 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: linear-gradient(145deg, #f5f7fe 0%, #e9eef5 100%);
+            background-attachment: fixed;
+        }
+
+        /* 亮色模式默认样式（玻璃卡片 + 柔和色调） */
+        :root {
+            --bg-gradient-start: #f5f7fe;
+            --bg-gradient-end: #e9eef5;
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --card-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.02);
+            --text-primary: #1e2a3e;
+            --text-secondary: #334155;
+            --text-muted: #5b6e8c;
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.2);
+            --border-light: rgba(255, 255, 255, 0.6);
+            --btn-bg: rgba(255, 255, 255, 0.8);
+            --btn-hover: #ffffff;
+            --btn-border: #cbd5e1;
+            --clock-digit-shadow: rgba(0, 0, 0, 0.05);
+            --separator-color: #94a3b8;
+        }
+
+        /* 深色模式专属变量 */
+        body.dark {
+            --bg-gradient-start: #0b1120;
+            --bg-gradient-end: #111827;
+            --card-bg: rgba(18, 25, 45, 0.75);
+            --card-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e6;
+            --text-muted: #94a3b8;
+            --accent-color: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --border-light: rgba(255, 255, 255, 0.12);
+            --btn-bg: rgba(30, 41, 59, 0.8);
+            --btn-hover: #1e293b;
+            --btn-border: #334155;
+            --clock-digit-shadow: rgba(0, 0, 0, 0.3);
+            --separator-color: #64748b;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            backdrop-filter: blur(0px);
+        }
+
+        /* 主卡片容器 */
+        .glass-card {
+            max-width: 620px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 2rem 2rem 2.2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* 头像区域 + 个性化 */
+        .avatar-section {
+            margin-bottom: 1rem;
+        }
+        .avatar {
+            width: 92px;
+            height: 92px;
+            background: linear-gradient(135deg, var(--accent-color), #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 12px 22px -8px var(--accent-glow);
+            border: 2px solid rgba(255,255,255,0.4);
+            transition: 0.2s;
+        }
+        .avatar span {
+            font-size: 3.2rem;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.1));
+        }
+        .greeting h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(120deg, var(--text-primary), var(--accent-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .greeting p {
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+            font-weight: 450;
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: var(--accent-color);
+            margin: 1rem auto 1.2rem;
+            border-radius: 10px;
+            opacity: 0.6;
+        }
+
+        /* 时钟区域 - 主角 */
+        .clock-container {
+            margin: 1.2rem 0 0.8rem;
+            padding: 1rem 0.5rem;
+        }
+        .date-box {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: rgba(125, 125, 135, 0.1);
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            margin-bottom: 1.25rem;
+        }
+        .digital-clock {
+            font-family: 'JetBrains Mono', 'Fira Mono', 'Courier New', monospace;
+            font-size: 4.2rem;
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.04);
+            background: var(--clock-digit-bg);
+            padding: 0.45rem 0.8rem;
+            border-radius: 70px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.2rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.2);
+            border: 1px solid var(--border-light);
+        }
+        body.dark .digital-clock {
+            background: rgba(15, 25, 45, 0.6);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .clock-time {
+            display: flex;
+            align-items: baseline;
+            gap: 2px;
+        }
+        .hour, .minute, .second {
+            transition: all 0.1s ease;
+        }
+        .separator {
+            font-size: 4rem;
+            font-weight: 500;
+            color: var(--separator-color);
+            margin: 0 0.05rem;
+            animation: pulseOpacity 1.2s infinite;
+        }
+        @keyframes pulseOpacity {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        .time-unit {
+            font-size: 1rem;
+            margin-left: 4px;
+            font-weight: 400;
+            font-family: system-ui;
+            letter-spacing: normal;
+        }
+        /* 响应式时钟大小 */
+        @media (max-width: 520px) {
+            .digital-clock {
+                font-size: 2.9rem;
+                letter-spacing: 3px;
+                padding: 0.3rem 0.6rem;
+            }
+            .separator {
+                font-size: 2.8rem;
+            }
+            .glass-card {
+                padding: 1.6rem;
+            }
+        }
+
+        /* 签名栏 / 标语 */
+        .tagline {
+            font-style: italic;
+            margin: 1.2rem 0 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            font-size: 0.9rem;
+            background: rgba(128, 128, 128, 0.08);
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 按钮样式 夜间模式切换 */
+        .mode-toggle {
+            margin: 0.8rem 0 0.6rem;
+        }
+        .night-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        .night-btn:hover {
+            background: var(--btn-hover);
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px -5px var(--accent-glow);
+            border-color: var(--accent-color);
+        }
+        .night-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 社交占位区 (趣味装饰) */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+        .social-icon {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            background: rgba(128,128,128,0.1);
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            backdrop-filter: blur(4px);
+        }
+        .social-icon:hover {
+            color: var(--accent-color);
+            transform: translateY(-3px);
+            background: rgba(59,130,246,0.2);
+        }
+
+        /* 页脚微版权 */
+        .footer-note {
+            margin-top: 1.6rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card" id="app">
+    <!-- 头像 & 个性信息 -->
+    <div class="avatar-section">
+        <div class="avatar">
+            <span>✨</span>
+        </div>
+        <div class="greeting">
+            <h1>林星野 · Stellar</h1>
+            <p>前端工程师 & 数字创想者</p>
+        </div>
+        <div class="divider"></div>
+    </div>
+
+    <!-- 实时数字时钟核心区域 -->
+    <div class="clock-container">
+        <div class="date-box" id="dateDisplay">
+            <!-- 动态显示 年/月/日 星期 -->
+            加载中...
+        </div>
+        <div class="digital-clock">
+            <div class="clock-time">
+                <span class="hour" id="hour">00</span>
+                <span class="separator">:</span>
+                <span class="minute" id="minute">00</span>
+                <span class="separator">:</span>
+                <span class="second" id="second">00</span>
+            </div>
+        </div>
+        <div class="tagline">
+            “ 捕捉每一帧流动的光阴 ”
+        </div>
+    </div>
+
+    <!-- 夜间模式切换按钮 -->
+    <div class="mode-toggle">
+        <button class="night-btn" id="themeToggleBtn">
+            🌙 夜间模式
+        </button>
+    </div>
+
+    <!-- 趣味占位/社交 (保持个人主页丰富感) -->
+    <div class="social-links">
+        <a href="#" class="social-icon" aria-label="GitHub">🐙</a>
+        <a href="#" class="social-icon" aria-label="X">𝕏</a>
+        <a href="#" class="social-icon" aria-label="Dribbble">⚡</a>
+        <a href="#" class="social-icon" aria-label="Ins">📷</a>
+    </div>
+    <div class="footer-note">
+        ✦ 实时数字时钟 | 一键切换静谧暗夜 ✦
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- DOM 元素绑定 ----------
+        const hourSpan = document.getElementById('hour');
+        const minuteSpan = document.getElementById('minute');
+        const secondSpan = document.getElementById('second');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const themeBtn = document.getElementById('themeToggleBtn');
+        
+        // ---------- 实时时钟更新 (年/月/日/星期 + 时分秒) ----------
+        function updateClockAndDate() {
+            const now = new Date();
+            
+            // 1. 时分秒 (24小时制)
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            
+            // 格式化为两位字符串
+            const formattedHour = hours.toString().padStart(2, '0');
+            const formattedMinute = minutes.toString().padStart(2, '0');
+            const formattedSecond = seconds.toString().padStart(2, '0');
+            
+            hourSpan.textContent = formattedHour;
+            minuteSpan.textContent = formattedMinute;
+            secondSpan.textContent = formattedSecond;
+            
+            // 2. 日期 + 星期 (中文优雅展示)
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            
+            // 格式化日期显示 (例如: 2026年5月14日 星期四)
+            const dateString = `${year}年${month}月${day}日  ${weekday}`;
+            dateDisplay.textContent = dateString;
+        }
+        
+        // 立即执行一次，避免空白
+        updateClockAndDate();
+        // 设置定时器，每秒同步刷新 (同时更新日期, 日期跨日自动修正)
+        const intervalId = setInterval(updateClockAndDate, 1000);
+        
+        // ---------- 夜间模式切换逻辑 (支持localStorage持久化) ----------
+        // 获取当前存储的主题 (无存储则默认light)
+        const getStoredTheme = () => {
+            return localStorage.getItem('personalTheme');
+        };
+        
+        // 应用主题到body, 并同步按钮文字
+        const applyTheme = (theme) => {
+            if (theme === 'dark') {
+                document.body.classList.add('dark');
+                // 更新按钮文案与图标 (为日间模式准备)
+                if (themeBtn) {
+                    themeBtn.innerHTML = '☀️ 日间模式';
+                }
+            } else {
+                document.body.classList.remove('dark');
+                if (themeBtn) {
+                    themeBtn.innerHTML = '🌙 夜间模式';
+                }
+            }
+        };
+        
+        // 切换主题函数
+        const toggleTheme = () => {
+            const isDarkNow = document.body.classList.contains('dark');
+            if (isDarkNow) {
+                // 当前是暗色 -> 切换亮色
+                applyTheme('light');
+                localStorage.setItem('personalTheme', 'light');
+            } else {
+                applyTheme('dark');
+                localStorage.setItem('personalTheme', 'dark');
+            }
+        };
+        
+        // 初始化主题：优先存储 > 若没有存储, 检测系统偏好？(优雅降级, 但默认使用浅色)
+        // 但为了让首次访问也优雅，检测无存储时可以使用浅色，但为了满足手动切换体验完全可控，遵循存储或默认light。
+        const initTheme = () => {
+            const stored = getStoredTheme();
+            if (stored === 'dark') {
+                applyTheme('dark');
+            } else if (stored === 'light') {
+                applyTheme('light');
+            } else {
+                // 默认无存储的情况下，不强制黑暗，使用亮色模式（且检查系统首选项? 可选但用户可手动切换,不影响需求核心）
+                // 我们统一默认亮色 (符合多数人第一印象)
+                applyTheme('light');
+                localStorage.setItem('personalTheme', 'light');
+            }
+        };
+        
+        // 绑定按钮点击事件
+        if (themeBtn) {
+            themeBtn.addEventListener('click', toggleTheme);
+        }
+        
+        // 执行主题初始化
+        initTheme();
+        
+        // 可选：页面关闭前清理定时器，避免后台无用消耗，但无副作用可不清理（保持干净习惯）
+        window.addEventListener('beforeunload', () => {
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+        });
+        
+        // 增加细微的动画效果：给时钟数字增加呼吸感 (CSS已有, 但确保切换时样式完美)
+        // 另外做到切换夜间模式时数字背景及颜色平滑过渡(通过CSS变量)
+        
+        // 小彩蛋：控制台的优雅提示 (个人风格)
+        console.log('%c✨ 琉璃时钟已启动 | 轻触按钮，昼夜流转 ✨', 'color: #3b82f6; font-size: 14px; font-weight: bold;');
+    })();
+</script>
+</body>
+</html>
